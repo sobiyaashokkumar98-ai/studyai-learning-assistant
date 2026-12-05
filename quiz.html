@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI - Quiz</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        nav {
+            background: #2563eb;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2563eb;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        /* Quiz Selection */
+
+        .quiz-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .quiz-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .quiz-card h2 {
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .quiz-card p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Quiz Area */
+
+        #quizArea {
+            display: none;
+        }
+
+        .quiz-header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .question {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .question h3 {
+            margin-bottom: 15px;
+        }
+
+        .option {
+            display: block;
+            background: #f1f5f9;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #e2e8f0;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .submit-btn {
+            display: block;
+            margin: 25px auto;
+            padding: 14px 35px;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            background: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .result h2 {
+            color: #2563eb;
+            margin-bottom: 15px;
+        }
+
+        .score {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        @media(max-width:600px) {
+            nav a {
+                margin: 0 5px;
+                font-size: 13px;
+            }
+
+            .container {
+                width: 94%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="assistant.html">AI Assistant</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="planner.html">Study Plan</a>
+</nav>
+
+<div class="container">
+
+    <!-- QUIZ SELECTION -->
+    <div id="quizSelection">
+
+        <h1>📚 StudyAI Quiz</h1>
+
+        <p class="subtitle">
+            Choose a quiz. Each quiz contains 10 questions.
+        </p>
+
+        <div class="quiz-list">
+
+            <div class="quiz-card" onclick="startQuiz(0)">
+                <h2>Quiz 1</h2>
+                <p>HTML Basics</p>
+                <button>Start Quiz</button>
+            </div>
+
+            <div class="quiz-card" onclick="startQuiz(1)">
+                <h2>Quiz 2</h2>
+                <p>CSS Basics</p>
+                <button>Start Quiz</button>
+            </div>
+
+            <div class="quiz-card" onclick="startQuiz(2)">
+                <h2>Quiz 3</h2>
+                <p>JavaScript Basics</p>
+                <button>Start Quiz</button>
+            </div>
+
+            <div class="quiz-card" onclick="startQuiz(3)">
+                <h2>Quiz 4</h2>
+                <p>Java Basics</p>
+                <button>Start Quiz</button>
+            </div>
+
+            <div class="quiz-card" onclick="startQuiz(4)">
+                <h2>Quiz 5</h2>
+                <p>DBMS Basics</p>
+                <button>Start Quiz</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- QUIZ QUESTIONS -->
+    <div id="quizArea">
+
+        <div class="quiz-header">
+            <button class="back-btn" onclick="backToQuizzes()">
+                ← Back to Quizzes
+            </button>
+
+            <h1 id="quizTitle"></h1>
+            <p id="quizDescription"></p>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <button class="submit-btn" onclick="submitQuiz()">
+            Submit Quiz
+        </button>
+
+        <div class="result" id="result">
+            <h2>🎉 Quiz Completed!</h2>
+
+            <div class="score" id="score"></div>
+
+            <p id="correctText"></p>
+            <p id="wrongText"></p>
+            <p id="unansweredText"></p>
+
+            <br>
+
+            <button onclick="backToQuizzes()">
+                Try Another Quiz
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const quizzes = [
+
+    /* ================= QUIZ 1 ================= */
+
+    {
+        title: "Quiz 1 - HTML Basics",
+        description: "Test your knowledge of HTML.",
+        questions: [
+
+            {
+                question: "1. What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Text Machine Language",
+                    "Hyperlinks Text Mark Language",
+                    "Home Tool Markup Language"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "2. Which tag is used for the largest heading?",
+                options: [
+                    "<h1>",
+                    "<h6>",
+                    "<head>",
+                    "<heading>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "3. Which tag is used to create a paragraph?",
+                options: [
+                    "<p>",
+                    "<para>",
+                    "<paragraph>",
+                    "<text>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "4. Which tag is used to create a hyperlink?",
+                options: [
+                    "<a>",
+                    "<link>",
+                    "<href>",
+                    "<url>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "5. Which tag is used to insert an image?",
+                options: [
+                    "<img>",
+                    "<image>",
+                    "<pic>",
+                    "<src>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "6. Which tag creates an unordered list?",
+                options: [
+                    "<ul>",
+                    "<ol>",
+                    "<list>",
+                    "<li>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "7. Which tag creates a line break?",
+                options: [
+                    "<br>",
+                    "<break>",
+                    "<lb>",
+                    "<line>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "8. Which attribute specifies image location?",
+                options: [
+                    "src",
+                    "href",
+                    "link",
+                    "path"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "9. Which tag is used to create a button?",
+                options: [
+                    "<button>",
+                    "<btn>",
+                    "<inputbutton>",
+                    "<click>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "10. Which tag contains the main visible content?",
+                options: [
+                    "<body>",
+                    "<head>",
+                    "<mainbody>",
+                    "<content>"
+                ],
+                answer: 0
+            }
+
+        ]
+    },
+
+
+    /* ================= QUIZ 2 ================= */
+
+    {
+        title: "Quiz 2 - CSS Basics",
+        description: "Test your knowledge of CSS.",
+        questions: [
+
+            {
+                question: "1. What does CSS stand for?",
+                options: [
+                    "Cascading Style Sheets",
+                    "Computer Style Sheets",
+                    "Creative Style System",
+                    "Colorful Style Sheets"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "2. Which property changes text color?",
+                options: [
+                    "color",
+                    "font-color",
+                    "text-color",
+                    "text"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "3. Which property changes background color?",
+                options: [
+                    "background-color",
+                    "bg-color",
+                    "background",
+                    "color-background"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "4. Which property changes font size?",
+                options: [
+                    "font-size",
+                    "text-size",
+                    "size",
+                    "font"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "5. Which symbol is used for an ID selector?",
+                options: [
+                    "#",
+                    ".",
+                    "@",
+                    "*"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "6. Which symbol is used for a class selector?",
+                options: [
+                    ".",
+                    "#",
+                    "@",
+                    "&"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "7. Which property makes text bold?",
+                options: [
+                    "font-weight",
+                    "text-bold",
+                    "font-bold",
+                    "bold"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "8. Which property adds space inside an element?",
+                options: [
+                    "padding",
+                    "margin",
+                    "spacing",
+                    "inside-space"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "9. Which property adds space outside an element?",
+                options: [
+                    "margin",
+                    "padding",
+                    "outside-space",
+                    "border-space"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "10. Which CSS property is used to make a flex layout?",
+                options: [
+                    "display: flex",
+                    "flex: true",
+                    "layout: flex",
+                    "display: box"
+                ],
+                answer: 0
+            }
+
+        ]
+    },
+
+
+    /* ================= QUIZ 3 ================= */
+
+    {
+        title: "Quiz 3 - JavaScript Basics",
+        description: "Test your knowledge of JavaScript.",
+        questions: [
+
+            {
+                question: "1. Which keyword declares a variable?",
+                options: [
+                    "let",
+                    "variable",
+                    "varname",
+                    "declare"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "2. Which command prints output?",
+                options: [
+                    "console.log()",
+                    "print.console()",
+                    "output()",
+                    "display()"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "3. Which symbol is used for strict equality?",
+                options: [
+                    "===",
+                    "==",
+                    "=",
+                    "!=="
+                ],
+                answer: 0
+            },
+
+            {
+                question: "4. Which keyword is used for a function?",
+                options: [
+                    "function",
+                    "fun",
+                    "method",
+                    "define"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "5. Which brackets are used for arrays?",
+                options: [
+                    "[]",
+                    "{}",
+                    "()",
+                    "<>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "6. Which brackets are used for objects?",
+                options: [
+                    "{}",
+                    "[]",
+                    "()",
+                    "<>"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "7. Which operator means AND?",
+                options: [
+                    "&&",
+                    "||",
+                    "!",
+                    "&"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "8. Which operator means OR?",
+                options: [
+                    "||",
+                    "&&",
+                    "!",
+                    "|"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "9. Which loop is commonly used to repeat a fixed number of times?",
+                options: [
+                    "for",
+                    "repeat",
+                    "loop",
+                    "again"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "10. Which keyword returns a value from a function?",
+                options: [
+                    "return",
+                    "send",
+                    "output",
+                    "give"
+                ],
+                answer: 0
+            }
+
+        ]
+    },
+
+
+    /* ================= QUIZ 4 ================= */
+
+    {
+        title: "Quiz 4 - Java Basics",
+        description: "Test your knowledge of Java.",
+        questions: [
+
+            {
+                question: "1. Which keyword creates a class?",
+                options: [
+                    "class",
+                    "ClassName",
+                    "object",
+                    "newclass"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "2. Which method is the starting point of Java program?",
+                options: [
+                    "main()",
+                    "start()",
+                    "run()",
+                    "begin()"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "3. Which keyword creates an object?",
+                options: [
+                    "new",
+                    "object",
+                    "create",
+                    "make"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "4. Which data type stores whole numbers?",
+                options: [
+                    "int",
+                    "float",
+                    "char",
+                    "boolean"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "5. Which data type stores true or false?",
+                options: [
+                    "boolean",
+                    "bool",
+                    "truefalse",
+                    "bit"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "6. Which keyword is used for inheritance?",
+                options: [
+                    "extends",
+                    "inherit",
+                    "implements",
+                    "parent"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "7. Which keyword is used to create a constant?",
+                options: [
+                    "final",
+                    "constant",
+                    "const",
+                    "static"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "8. Which symbol ends a Java statement?",
+                options: [
+                    ";",
+                    ":",
+                    ".",
+                    ","
+                ],
+                answer: 0
+            },
+
+            {
+                question: "9. Which concept means hiding data?",
+                options: [
+                    "Encapsulation",
+                    "Inheritance",
+                    "Polymorphism",
+                    "Abstraction"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "10. Which concept allows the same method name with different parameters?",
+                options: [
+                    "Method Overloading",
+                    "Inheritance",
+                    "Encapsulation",
+                    "Abstraction"
+                ],
+                answer: 0
+            }
+
+        ]
+    },
+
+
+    /* ================= QUIZ 5 ================= */
+
+    {
+        title: "Quiz 5 - DBMS Basics",
+        description: "Test your knowledge of DBMS.",
+        questions: [
+
+            {
+                question: "1. What does DBMS stand for?",
+                options: [
+                    "Database Management System",
+                    "Data Basic Management System",
+                    "Database Machine System",
+                    "Data Management Software"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "2. Which language is commonly used with databases?",
+                options: [
+                    "SQL",
+                    "HTML",
+                    "CSS",
+                    "XML"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "3. Which command is used to retrieve data?",
+                options: [
+                    "SELECT",
+                    "GET",
+                    "FETCH",
+                    "SHOWDATA"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "4. Which command adds new data?",
+                options: [
+                    "INSERT",
+                    "ADD",
+                    "CREATE DATA",
+                    "PUT"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "5. Which command changes existing data?",
+                options: [
+                    "UPDATE",
+                    "CHANGE",
+                    "MODIFY",
+                    "ALTER DATA"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "6. Which command removes data?",
+                options: [
+                    "DELETE",
+                    "REMOVE",
+                    "DROP DATA",
+                    "CLEAR"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "7. Which key uniquely identifies a row?",
+                options: [
+                    "Primary Key",
+                    "Foreign Key",
+                    "Candidate Key",
+                    "Super Key"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "8. Which key connects two tables?",
+                options: [
+                    "Foreign Key",
+                    "Primary Key",
+                    "Main Key",
+                    "Link Key"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "9. What is a collection of related data called?",
+                options: [
+                    "Database",
+                    "Program",
+                    "Folder",
+                    "File"
+                ],
+                answer: 0
+            },
+
+            {
+                question: "10. Which SQL command creates a table?",
+                options: [
+                    "CREATE TABLE",
+                    "MAKE TABLE",
+                    "NEW TABLE",
+                    "ADD TABLE"
+                ],
+                answer: 0
+            }
+
+        ]
+    }
+
+];
+
+
+let currentQuiz = null;
+
+
+/* START QUIZ */
+
+function startQuiz(index) {
+
+    currentQuiz = quizzes[index];
+
+    document.getElementById("quizSelection").style.display = "none";
+    document.getElementById("quizArea").style.display = "block";
+
+    document.getElementById("quizTitle").innerText =
+        currentQuiz.title;
+
+    document.getElementById("quizDescription").innerText =
+        currentQuiz.description;
+
+    document.getElementById("result").style.display = "none";
+
+    const container =
+        document.getElementById("questionsContainer");
+
+    container.innerHTML = "";
+
+    /* Create all 10 questions */
+
+    currentQuiz.questions.forEach(function(q, index) {
+
+        let questionHTML = `
+            <div class="question">
+
+                <h3>${q.question}</h3>
+
+                <label class="option">
+                    <input type="radio"
+                           name="question${index}"
+                           value="0">
+                    ${q.options[0]}
+                </label>
+
+                <label class="option">
+                    <input type="radio"
+                           name="question${index}"
+                           value="1">
+                    ${q.options[1]}
+                </label>
+
+                <label class="option">
+                    <input type="radio"
+                           name="question${index}"
+                           value="2">
+                    ${q.options[2]}
+                </label>
+
+                <label class="option">
+                    <input type="radio"
+                           name="question${index}"
+                           value="3">
+                    ${q.options[3]}
+                </label>
+
+            </div>
+        `;
+
+        container.innerHTML += questionHTML;
+
+    });
+
+}
+
+
+/* SUBMIT QUIZ */
+
+function submitQuiz() {
+
+    let correct = 0;
+    let wrong = 0;
+    let unanswered = 0;
+
+    currentQuiz.questions.forEach(function(q, index) {
+
+        const selected =
+            document.querySelector(
+                `input[name="question${index}"]:checked`
+            );
+
+        if (!selected) {
+
+            unanswered++;
+
+        } else {
+
+            if (Number(selected.value) === q.answer) {
+                correct++;
+            } else {
+                wrong++;
+            }
+
+        }
+
+    });
+
+
+    let total = currentQuiz.questions.length;
+
+    let percentage = Math.round(
+        (correct / total) * 100
+    );
+
+
+    document.getElementById("score").innerText =
+        percentage + "%";
+
+
+    document.getElementById("correctText").innerText =
+        "Correct Answers: " + correct;
+
+
+    document.getElementById("wrongText").innerText =
+        "Wrong Answers: " + wrong;
+
+
+    document.getElementById("unansweredText").innerText =
+        "Unanswered: " + unanswered;
+
+
+    document.getElementById("result").style.display =
+        "block";
+
+
+    localStorage.setItem(
+        "lastQuizScore",
+        percentage
+    );
+
+
+    window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "smooth"
+    });
+
+}
+
+
+/* BACK TO QUIZ LIST */
+
+function backToQuizzes() {
+
+    document.getElementById("quizArea").style.display =
+        "none";
+
+    document.getElementById("quizSelection").style.display =
+        "block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+</script>
+
+</body>
+</html>
